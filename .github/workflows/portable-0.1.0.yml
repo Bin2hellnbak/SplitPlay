@@ -1,0 +1,49 @@
+name: Publish portable Windows build
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/portable-0.1.0.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.405'
+      - name: Build and verify portable ZIP
+        shell: pwsh
+        run: |
+          dotnet publish SplitPlay.csproj -c Release -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -p:Version=0.1.0 -o bin/Portable
+          if ($LASTEXITCODE) { throw "Publish failed" }
+          $zip = Join-Path $PWD 'SplitPlay-0.1.0-win-x64.zip'
+          [IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path bin/Portable).Path,$zip)
+          $dir = Join-Path $env:RUNNER_TEMP 'SplitPlay test'
+          [IO.Compression.ZipFile]::ExtractToDirectory($zip,$dir)
+          foreach ($file in 'SplitPlay.exe','SplitPlay.Taskbar.exe','coreclr.dll','Microsoft.ui.xaml.dll','Microsoft.WindowsAppRuntime.dll','MainWindow.xbf','NAudio.Wasapi.dll') {
+            if (!(Test-Path "$dir/$file")) { throw "Missing $file" }
+          }
+          $app = Start-Process "$dir/SplitPlay.exe" -PassThru
+          Start-Sleep 8
+          $app.Refresh()
+          if ($app.HasExited -or !$app.MainWindowHandle -or !$app.Responding) { throw "Launch failed" }
+          $app.CloseMainWindow()
+          Get-FileHash $zip
+      - name: Publish v0.1.0
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @'
+          Download **SplitPlay-0.1.0-win-x64.zip** under Assets. Choose **Extract All**, then open **SplitPlay.exe** in the extracted folder. Keep the other files alongside it.
+          
+          For Windows 11 x64. Includes .NET and the Windows App SDK. No installer required. The app is unsigned and saves preferences on the PC.
+          
+          Games are sold separately. Black Ops II Zombies may only open one Steam instance. Independent local Zombies sessions are still unsupported.
+          '@
+          gh release create v0.1.0 SplitPlay-0.1.0-win-x64.zip --target $env:GITHUB_SHA --title "SplitPlay 0.1.0 for Windows 11 x64" --notes $notes
