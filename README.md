@@ -2,17 +2,19 @@
 
 SplitPlay is a Windows x64 app for arranging separate game windows across one or more displays.
 
-**[Download SplitPlay for Windows 11 x64 (portable ZIP)](https://github.com/Bin2hellnbak/SplitPlay/releases/latest/download/SplitPlay-win-Portable.zip)**
+**[Download SplitPlay Setup for Windows 11 x64](https://github.com/Bin2hellnbak/SplitPlay/releases/latest/download/SplitPlay-Setup.exe)**
 
-Choose **Extract All** and open **SplitPlay.exe** inside the extracted folder. Keep the other files alongside it. The ZIP includes .NET and the Windows App SDK, so no installer is needed. Windows may show a warning because the app is unsigned.
+Open **SplitPlay-Setup.exe**, choose **Install**, then **Finish**. SplitPlay opens on the game selection screen. The installer adds desktop and Start menu shortcuts for your account. The required .NET and Windows App SDK runtimes are included. Windows may display a warning because the app is unsigned.
 
-[Release notes and other versions](https://github.com/Bin2hellnbak/SplitPlay/releases)
+Already using a portable copy with in-app updates? Keep using it. Installing Setup would create a second copy.
+
+[Portable ZIP](https://github.com/Bin2hellnbak/SplitPlay/releases/latest/download/SplitPlay-win-Portable.zip) · [Release notes and other versions](https://github.com/Bin2hellnbak/SplitPlay/releases)
 
 ## In-app updates
 
-The portable build checks stable GitHub releases on launch. Use **Check for updates** on the game selection screen to retry. Restore active game windows before updating. **Later** keeps the current version. **Update and restart** downloads and applies the update after SplitPlay closes. Saved player preferences live outside the application folder.
+Both versions check stable GitHub releases on launch. Use **Check for updates** on the game selection screen to retry. Restore active game windows before updating. **Later** keeps the current version. **Update and restart** downloads and applies the update after SplitPlay closes. Saved player preferences live outside the application folder.
 
-Version 0.1.0 needs one manual download of the new ZIP. Extract into a fresh writable folder. Keep the entire folder together and use the top-level SplitPlay.exe. The updater can rebuild its first patch cache from local files. It can download a full package if a patch is unavailable or fails. Leave enough disk space for a package and a second copy during updates.
+Version 0.1.0 needs one manual upgrade using Setup or the portable ZIP. For the ZIP, extract everything into a fresh writable folder and use the top-level SplitPlay.exe. The updater can rebuild its first patch cache from local files. It can download a full package if a patch is unavailable or fails. Leave enough disk space for a package and a second copy during updates.
 
 ## Playing Minecraft
 
@@ -90,7 +92,7 @@ dotnet publish SplitPlay.csproj -c Release -o bin\App
 dotnet run --project Tests
 ```
 
-Development builds do not check for updates. Keep your everyday portable copy outside the source tree so cleaning the build folders cannot remove it.
+Development builds do not check for updates. Keep your everyday copy outside the source tree so cleaning the build folders cannot remove it.
 
 Tests use two temporary windows and run on all attached displays. Desktop.cs contains detection, geometry and reversible native placement. MainWindow.xaml.cs manages player selections and live controller identification.
 
@@ -98,7 +100,7 @@ Tests use two temporary windows and run on all attached displays. Desktop.cs con
 
 Push source changes to `main`. When ready to publish, increase [release-version.txt](release-version.txt) to a higher three-part version in the same push or a later commit. **Changing that file on main triggers a public release.** You can also edit it directly on GitHub after the source changes have landed.
 
-[GitHub Actions](https://github.com/Bin2hellnbak/SplitPlay/actions/workflows/portable.yml) retrieves the previous full package, builds the ZIP, full package and delta, and checks the reconstructed files against the new build before release. The runner uploads the release assets. No manual binary uploads are needed. Keep older releases available for users who skip updates.
+[GitHub Actions](https://github.com/Bin2hellnbak/SplitPlay/actions/workflows/portable.yml) retrieves the previous full package, builds the installer, ZIP, full package and delta. It compares the reconstructed files against the new build and tests installation, shortcuts, launch, uninstall and settings preservation before publication. The runner uploads the release assets. No manual binary uploads are needed. Keep older releases available for users who skip updates.
 
 ## Adding games
 
