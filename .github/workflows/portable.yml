@@ -31,15 +31,13 @@ jobs:
           if ([version]$previous -ge [version]$v) { throw 'Increase release-version.txt first' }
           "VERSION=$v" >> $env:GITHUB_ENV
           New-Item -ItemType Directory bin/feed -Force
-          if ($previous -ne '0.1.0') {
-            $file = "SplitPlay-$previous-full.nupkg"
-            gh release download $tag -D bin/feed -p $file -p releases.win.json
-            if ($LASTEXITCODE) { throw 'Could not fetch previous package' }
-            $assets = (Get-Content bin/feed/releases.win.json -Raw | ConvertFrom-Json).Assets
-            $hash = ($assets | Where-Object FileName -eq $file).SHA256
-            if ((Get-FileHash "bin/feed/$file").Hash -ne $hash) { throw 'Invalid previous package' }
-            "BUILD_DELTA=true" >> $env:GITHUB_ENV
-          }
+          $file = "SplitPlay-$previous-full.nupkg"
+          gh release download $tag -D bin/feed -p $file -p releases.win.json
+          if ($LASTEXITCODE) { throw 'Could not fetch previous package' }
+          $assets = (Get-Content bin/feed/releases.win.json -Raw | ConvertFrom-Json).Assets
+          $hash = ($assets | Where-Object FileName -eq $file).SHA256
+          if ((Get-FileHash "bin/feed/$file").Hash -ne $hash) { throw 'Invalid previous package' }
+          "BASE_PACKAGE=bin/feed/$file" >> $env:GITHUB_ENV
       - name: Package and verify portable app
         shell: pwsh
         run: |
@@ -56,13 +54,18 @@ jobs:
           foreach ($asset in $index.Assets) {
             if ((Get-FileHash "bin/feed/$($asset.FileName)").Hash -ne $asset.SHA256) { throw 'Invalid package' }
           }
-          if ($index.Assets.Type -notcontains 'Full' -or ($env:BUILD_DELTA -and $index.Assets.Type -notcontains 'Delta')) { throw 'Missing release assets' }
+          if ($index.Assets.Type -notcontains 'Full' -or $index.Assets.Type -notcontains 'Delta') { throw 'Missing release assets' }
+          ./Test-ReleaseDelta.ps1 $env:BASE_PACKAGE "bin/feed/SplitPlay-$v-delta.nupkg" "bin/feed/SplitPlay-$v-full.nupkg"
           $index | ConvertTo-Json -Depth 10 | Set-Content bin/feed/releases.win.json -Encoding utf8NoBOM
           $dir = Join-Path $env:RUNNER_TEMP 'Portable test'
           [IO.Compression.ZipFile]::ExtractToDirectory("$pwd/bin/feed/SplitPlay-win-Portable.zip",$dir)
           Start-Process "$dir/SplitPlay.exe"
-          Start-Sleep 12
-          $app = Get-Process SplitPlay | Where-Object Path -eq "$dir\current\SplitPlay.exe"
+          $app = $null
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep 1
+            $app = Get-Process SplitPlay -ErrorAction SilentlyContinue | Where-Object Path -eq "$dir\current\SplitPlay.exe"
+            if ($app -and $app.MainWindowHandle -and $app.Responding) { break }
+          }
           if (!$app -or !$app.MainWindowHandle -or !$app.Responding) { throw 'Portable launch failed' }
           $app.CloseMainWindow()
       - name: Publish ZIP and in-app update feed
@@ -72,7 +75,7 @@ jobs:
         run: |
           $v = $env:VERSION
           $files = @('bin/feed/SplitPlay-win-Portable.zip','bin/feed/releases.win.json',"bin/feed/SplitPlay-$v-full.nupkg")
-          if ($env:BUILD_DELTA) { $files += "bin/feed/SplitPlay-$v-delta.nupkg" }
+          $files += "bin/feed/SplitPlay-$v-delta.nupkg"
           $notes = @'
           **Download SplitPlay-win-Portable.zip** for Windows 11 x64. Extract everything to a new writable folder and launch the top-level SplitPlay.exe. Keep the current folder and Update.exe alongside it. No installation required. The app is unsigned.
 

@@ -5,7 +5,7 @@
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <UseWinUI>true</UseWinUI>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
-    <Version>0.2.1</Version>
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\release-version.txt').Trim())</Version>
     <DefineConstants Condition="'$(NavigationTest)' == 'true'">$(DefineConstants);NAVIGATION_TEST</DefineConstants>
     <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
     <WindowsPackageType>None</WindowsPackageType>
@@ -41,12 +41,3 @@
     <Copy SourceFiles="@(Helper)" DestinationFolder="$(TargetDir)" />
   </Target>
 </Project>
-
-
-
-
-
-
-
-
-

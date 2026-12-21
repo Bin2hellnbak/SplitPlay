@@ -14,19 +14,6 @@ The portable build checks stable GitHub releases on launch. Use **Check for upda
 
 Version 0.1.0 needs one manual download of the new ZIP. Extract into a fresh writable folder. Keep the entire folder together and use the top-level SplitPlay.exe. The updater can rebuild its first patch cache from local files. It can download a full package if a patch is unavailable or fails. Leave enough disk space for a package and a second copy during updates.
 
-### Publishing
-
-Change `release-version.txt` to a higher stable version (for example 0.2.2) and push to main when ready to publish. This triggers a **public release**. GitHub Actions builds from source, retrieves the previous full package, generates the delta, checks asset hashes, tests the extracted app and publishes the ZIP and feed. Keep previous releases available for users who skip versions. No local ZIP uploads are needed.
-
-## Build from source
-
-With the .NET 10 SDK on your PATH, run these commands in PowerShell from the project folder.
-
-```powershell
-dotnet publish SplitPlay.csproj -c Release -o bin\AppNext
-.\bin\AppNext\SplitPlay.exe
-```
-
 ## Playing Minecraft
 
 1. Choose Minecraft Java Edition. Start one instance per player in any launcher, before or after opening SplitPlay. Select each running window in its player row. Shortcuts offers an optional CurseForge link. Use separate profile folders and avoid opening the same local world twice. For shared play, join the same server or LAN game.
@@ -95,27 +82,26 @@ Cover taskbar is enabled by default. SplitPlay.Taskbar.exe temporarily hides tas
 
 ## Development
 
-From this folder, use the .NET 10 SDK in PowerShell.
+Use the .NET 10 SDK and Windows App SDK runtime for local development. Build from the project folder with PowerShell.
 
-    & "$HOME\.dotnet\dotnet.exe" publish -c Release -o bin\App
-    & "$HOME\.dotnet\dotnet.exe" run --project Tests
+```powershell
+dotnet publish SplitPlay.csproj -c Release -o bin\App
+.\bin\App\SplitPlay.exe
+dotnet run --project Tests
+```
 
-Close SplitPlay before publishing. Tests use two temporary windows and run on all attached displays. Desktop.cs contains detection, geometry and reversible native placement. MainWindow.xaml.cs manages player selections and live controller identification.
+Development builds do not check for updates. Keep your everyday portable copy outside the source tree so cleaning the build folders cannot remove it.
 
+Tests use two temporary windows and run on all attached displays. Desktop.cs contains detection, geometry and reversible native placement. MainWindow.xaml.cs manages player selections and live controller identification.
+
+### Publishing
+
+Push source changes to `main`. When ready to publish, increase [release-version.txt](release-version.txt) to a higher three-part version in the same push or a later commit. **Changing that file on main triggers a public release.** You can also edit it directly on GitHub after the source changes have landed.
+
+[GitHub Actions](https://github.com/Bin2hellnbak/SplitPlay/actions/workflows/portable.yml) retrieves the previous full package, builds the ZIP, full package and delta, and checks the reconstructed files against the new build before release. The runner uploads the release assets. No manual binary uploads are needed. Keep older releases available for users who skip updates.
 
 ## Adding games
 
 Put a 16:9 PNG or JPG in Assets\Games and use its filename for the Thumbnail field. Register a GameProfile in GameCatalog.All with its title, edition, setup notes, input requirements, window and process filters, and an optional launcher shortcut. Verify multiple instances and background controls before listing a game. The catalog, search and shared layout screen use these profiles automatically.
 
 To run navigation checks, publish with -p:NavigationTest=true -o bin\NavTest and run that test executable. It closes after writing navigation.txt in the test output folder.
-
-
-
-
-
-
-
-
-
-
-
