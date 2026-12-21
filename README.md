@@ -1,8 +1,14 @@
 # SplitPlay
 
-SplitPlay is a Windows x64 app for arranging separate game windows across one or more displays. It uses the .NET 10 and Windows App SDK 2 runtimes.
+SplitPlay is a Windows x64 app for arranging separate game windows across one or more displays.
 
-## Quick start
+**[Download SplitPlay 0.1.0 for Windows 11 x64 (ZIP, 74 MB)](https://github.com/Bin2hellnbak/SplitPlay/releases/download/v0.1.0/SplitPlay-0.1.0-win-x64.zip)**
+
+Choose **Extract All** and open **SplitPlay.exe** inside the extracted folder. Keep the other files alongside it. The ZIP includes .NET and the Windows App SDK, so no installer is needed. Windows may show a warning because the app is unsigned.
+
+[Release notes and other versions](https://github.com/Bin2hellnbak/SplitPlay/releases)
+
+## Build from source
 
 With the .NET 10 SDK on your PATH, run these commands in PowerShell from the project folder.
 
