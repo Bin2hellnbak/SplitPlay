@@ -6,6 +6,10 @@
 <Image Width="36" Height="36" Source="ms-appx:///Assets/SplitPlay.png" Stretch="Uniform"/>
 <TextBlock Text="SplitPlay" FontSize="25" FontWeight="SemiBold" VerticalAlignment="Center"/>
 </StackPanel>
+<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="12">
+<TextBlock x:Name="VersionLabel" Foreground="#AEB8CA" VerticalAlignment="Center"/>
+<Button x:Name="UpdateButton" Content="Check for updates"/>
+</StackPanel>
 <Grid Grid.Row="1" ColumnSpacing="16">
 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
 <StackPanel Spacing="6">

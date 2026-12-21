@@ -8,6 +8,16 @@ Choose **Extract All** and open **SplitPlay.exe** inside the extracted folder. K
 
 [Release notes and other versions](https://github.com/Bin2hellnbak/SplitPlay/releases)
 
+## In-app updates
+
+The portable build checks stable GitHub releases on launch. Use **Check for updates** on the game selection screen to retry. Restore active game windows before updating. **Later** keeps the current version. **Update and restart** downloads and applies the update after SplitPlay closes. Saved player preferences live outside the application folder.
+
+Version 0.1.0 needs one manual download of the new ZIP. Extract into a fresh writable folder. Keep the entire folder together and use the top-level SplitPlay.exe. The updater can rebuild its first patch cache from local files. It can download a full package if a patch is unavailable or fails. Leave enough disk space for a package and a second copy during updates.
+
+### Publishing
+
+Change `release-version.txt` to a higher stable version (for example 0.2.1) and push to main when ready to publish. This triggers a **public release**. GitHub Actions builds from source, retrieves the previous full package, generates the delta, checks asset hashes, tests the extracted app and publishes the ZIP and feed. Keep previous releases available for users who skip versions. No local ZIP uploads are needed.
+
 ## Build from source
 
 With the .NET 10 SDK on your PATH, run these commands in PowerShell from the project folder.

@@ -91,6 +91,7 @@ public sealed partial class MainWindow : Window
         Preset.SelectionChanged+=(_,_)=>{if(!updating && Preset.SelectedIndex>=0) { SetPreset(Preset.SelectedIndex); Remember(); }};
         Full.Click+=(_,_)=>{Draw();Remember();};
         ShowCards();
+        ConfigureUpdates();
 #if NAVIGATION_TEST
         Library.Loaded+=CheckNavigation;
 #endif

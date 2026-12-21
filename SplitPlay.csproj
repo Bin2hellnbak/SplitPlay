@@ -4,6 +4,8 @@
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <UseWinUI>true</UseWinUI>
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <Version>0.2.0</Version>
     <DefineConstants Condition="'$(NavigationTest)' == 'true'">$(DefineConstants);NAVIGATION_TEST</DefineConstants>
     <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
     <WindowsPackageType>None</WindowsPackageType>
@@ -16,6 +18,7 @@
     <PublishTrimmed>false</PublishTrimmed>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <Compile Remove="GameSound.cs;Tests\**\*.cs;TaskbarGuard\**\*.cs" />
     <ProjectReference Include="TaskbarGuard\TaskbarGuard.csproj" ReferenceOutputAssembly="false" />

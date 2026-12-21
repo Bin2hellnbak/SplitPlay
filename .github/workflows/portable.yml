@@ -1,0 +1,83 @@
+name: Portable release
+on:
+  push:
+    branches: [main]
+    paths: ['release-version.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: portable-release
+jobs:
+  release:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.405'
+      - name: Get previous stable package
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = (Get-Content release-version.txt -Raw).Trim()
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected a stable version' }
+          $tag = gh release view --json tagName --jq .tagName
+          if ($LASTEXITCODE -or $tag -notmatch '^v\d+\.\d+\.\d+$') { throw 'Missing previous release' }
+          $previous = $tag.Substring(1)
+          if ([version]$previous -ge [version]$v) { throw 'Increase release-version.txt first' }
+          "VERSION=$v" >> $env:GITHUB_ENV
+          New-Item -ItemType Directory bin/feed -Force
+          if ($previous -ne '0.1.0') {
+            $file = "SplitPlay-$previous-full.nupkg"
+            gh release download $tag -D bin/feed -p $file -p releases.win.json
+            if ($LASTEXITCODE) { throw 'Could not fetch previous package' }
+            $assets = (Get-Content bin/feed/releases.win.json -Raw | ConvertFrom-Json).Assets
+            $hash = ($assets | Where-Object FileName -eq $file).SHA256
+            if ((Get-FileHash "bin/feed/$file").Hash -ne $hash) { throw 'Invalid previous package' }
+            "BUILD_DELTA=true" >> $env:GITHUB_ENV
+          }
+      - name: Package and verify portable app
+        shell: pwsh
+        run: |
+          $v = $env:VERSION
+          dotnet publish SplitPlay.csproj -c Release -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -p:Version=$v -o bin/Portable
+          if ($LASTEXITCODE) { throw 'Build failed' }
+          dotnet tool install vpk --tool-path bin/tools --version 1.2.161
+          if ($LASTEXITCODE) { throw 'Missing packager' }
+          bin/tools/vpk.exe pack -u SplitPlay -v $v -p bin/Portable -o bin/feed -e SplitPlay.exe -i Assets/SplitPlay.ico --noInst -r win-x64
+          if ($LASTEXITCODE) { throw 'Packaging failed' }
+          ./Add-PortableCache.ps1 bin/feed $v
+          $index = Get-Content bin/feed/releases.win.json -Raw | ConvertFrom-Json
+          $index.Assets = @($index.Assets | Where-Object Version -eq $v)
+          foreach ($asset in $index.Assets) {
+            if ((Get-FileHash "bin/feed/$($asset.FileName)").Hash -ne $asset.SHA256) { throw 'Invalid package' }
+          }
+          if ($index.Assets.Type -notcontains 'Full' -or ($env:BUILD_DELTA -and $index.Assets.Type -notcontains 'Delta')) { throw 'Missing release assets' }
+          $index | ConvertTo-Json -Depth 10 | Set-Content bin/feed/releases.win.json -Encoding utf8NoBOM
+          $dir = Join-Path $env:RUNNER_TEMP 'Portable test'
+          [IO.Compression.ZipFile]::ExtractToDirectory("$pwd/bin/feed/SplitPlay-win-Portable.zip",$dir)
+          Start-Process "$dir/SplitPlay.exe"
+          Start-Sleep 12
+          $app = Get-Process SplitPlay | Where-Object Path -eq "$dir\current\SplitPlay.exe"
+          if (!$app -or !$app.MainWindowHandle -or !$app.Responding) { throw 'Portable launch failed' }
+          $app.CloseMainWindow()
+      - name: Publish ZIP and in-app update feed
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = $env:VERSION
+          $files = @('bin/feed/SplitPlay-win-Portable.zip','bin/feed/releases.win.json',"bin/feed/SplitPlay-$v-full.nupkg")
+          if ($env:BUILD_DELTA) { $files += "bin/feed/SplitPlay-$v-delta.nupkg" }
+          $notes = @'
+          **Download SplitPlay-win-Portable.zip** for Windows 11 x64. Extract everything to a new writable folder and launch the top-level SplitPlay.exe. Keep the current folder and Update.exe alongside it. No installation required. The app is unsigned.
+
+          SplitPlay checks for updates on the game selection screen. Choose Update and restart or Later. Users of 0.1.0 need the ZIP once to get the updater. Preferences stay on the PC. The JSON and NUPKG files are for the updater.
+
+          Black Ops II Zombies still has a single-instance limitation on Steam.
+          '@
+          gh release create "v$v" @files --target $env:GITHUB_SHA --title "SplitPlay $v for Windows 11 x64" --notes $notes
