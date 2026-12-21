@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+<OutputType>WinExe</OutputType>
+<TargetFramework>net10.0-windows</TargetFramework>
+<ImplicitUsings>enable</ImplicitUsings>
+<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+<AssemblyName>SplitPlay.Taskbar</AssemblyName>
+</PropertyGroup>
+<ItemGroup><Compile Include="../RecoveryWindow.cs" Link="RecoveryWindow.cs"/></ItemGroup>
+<PropertyGroup><Nullable>enable</Nullable></PropertyGroup>
+<ItemGroup><Compile Include="../GameSound.cs" Link="GameSound.cs"/><PackageReference Include="NAudio.Wasapi" Version="2.2.1"/></ItemGroup>
+</Project>
+
+

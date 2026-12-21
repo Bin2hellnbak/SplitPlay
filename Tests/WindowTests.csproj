@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+<TargetFramework>net10.0-windows</TargetFramework>
+<OutputType>Exe</OutputType>
+<UseWindowsForms>true</UseWindowsForms>
+<ImplicitUsings>enable</ImplicitUsings>
+<Nullable>enable</Nullable>
+</PropertyGroup>
+<ItemGroup><Compile Remove="Sound\**\*.cs"/><Compile Include="../Desktop.cs" Link="Desktop.cs"/><Compile Include="../GameCatalog.cs" Link="GameCatalog.cs"/><Compile Include="../Routing.cs" Link="Routing.cs"/></ItemGroup>
+<ItemGroup>
+<ProjectReference Include="../TaskbarGuard/TaskbarGuard.csproj" ReferenceOutputAssembly="false" />
+</ItemGroup>
+<Target Name="CopyGuard" AfterTargets="Build">
+<ItemGroup><Helper Include="../TaskbarGuard/bin/$(Configuration)/net10.0-windows/win-x64/NAudio.*.dll;../TaskbarGuard/bin/$(Configuration)/net10.0-windows/win-x64/SplitPlay.Taskbar.*" /></ItemGroup>
+<Copy SourceFiles="@(Helper)" DestinationFolder="$(TargetDir)" />
+</Target>
+<ItemGroup><Compile Include="../RecoveryWindow.cs" Link="RecoveryWindow.cs"/></ItemGroup>
+</Project>
+
+
+
+
+
+
+

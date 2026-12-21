@@ -1,0 +1,98 @@
+<Window x:Class="SplitPlay.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="SplitPlay">
+<Grid RequestedTheme="Dark" Background="#15171C">
+<Grid x:Name="Library" Padding="36,30" RowSpacing="32" MaxWidth="1160">
+<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+<StackPanel Orientation="Horizontal" Spacing="12">
+<Image Width="36" Height="36" Source="ms-appx:///Assets/SplitPlay.png" Stretch="Uniform"/>
+<TextBlock Text="SplitPlay" FontSize="25" FontWeight="SemiBold" VerticalAlignment="Center"/>
+</StackPanel>
+<Grid Grid.Row="1" ColumnSpacing="16">
+<Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+<StackPanel Spacing="6">
+<TextBlock Text="Choose a game" FontSize="34" FontWeight="SemiBold"/>
+<TextBlock x:Name="GameCount" Foreground="#AEB8CA"/>
+</StackPanel>
+<TextBox Grid.Column="1" x:Name="Search" Width="240" VerticalAlignment="Bottom" PlaceholderText="Search supported games" AutomationProperties.Name="Search supported games" TextChanged="FilterGames"/>
+</Grid>
+<ScrollViewer Grid.Row="2">
+<StackPanel Spacing="14" Padding="2,2,14,12">
+<StackPanel x:Name="Cards" Spacing="14"/>
+<TextBlock x:Name="Empty" Visibility="Collapsed" Text="No matching games. Try another title or clear the search." TextWrapping="Wrap"/>
+</StackPanel>
+</ScrollViewer>
+</Grid>
+<UserControl x:Name="Setup" Visibility="Collapsed"><Grid Padding="26,20" RowSpacing="16">
+<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<Grid>
+<StackPanel Orientation="Horizontal" Spacing="14">
+<Image Width="42" Height="42" Source="ms-appx:///Assets/SplitPlay.png" Stretch="Uniform"/>
+<StackPanel><TextBlock Text="SplitPlay" FontSize="26" FontWeight="SemiBold"/><TextBlock x:Name="GameTitle" Foreground="#AFB6C6"/></StackPanel>
+</StackPanel>
+<StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="10">
+<Button x:Name="Back" Click="GoBack"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72B;" FontSize="14"/><TextBlock Text="Games"/></StackPanel></Button>
+<Button Click="Refresh" Content="Refresh windows"/>
+<DropDownButton x:Name="Shortcuts" Content="Shortcuts">
+<DropDownButton.Flyout><MenuFlyout><MenuFlyoutItem x:Name="ShortcutItem" Click="Launch"/></MenuFlyout></DropDownButton.Flyout>
+</DropDownButton>
+</StackPanel>
+</Grid>
+<ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto">
+<StackPanel Spacing="14" MinWidth="855" Padding="0,0,12,4">
+<InfoBar x:Name="LaunchNotice" IsOpen="False" IsClosable="False" Severity="Warning"/>
+<Grid x:Name="SteamPanel" Visibility="Collapsed" ColumnSpacing="12">
+<Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<StackPanel Orientation="Horizontal" Spacing="12">
+<ComboBox x:Name="GameMode" Width="154" Visibility="Collapsed" AutomationProperties.Name="Game mode" SelectionChanged="ChangeSteamMode"/>
+<Button x:Name="SteamLaunch" Click="LaunchSteam" Style="{StaticResource AccentButtonStyle}" Background="#76E5C0" Foreground="#101B18" />
+</StackPanel>
+<Button x:Name="SingleLaunch" Grid.Column="1" Click="LaunchSingle" Content="One window"/>
+<TextBlock Grid.Column="2" x:Name="SteamHint" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#C6D1E0"/>
+</Grid>
+<Border Background="#20232B" CornerRadius="12" Padding="18,14">
+<Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+<StackPanel Spacing="8"><TextBlock Text="Screen layout" FontWeight="SemiBold" FontSize="17"/>
+<ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"><StackPanel x:Name="Preview" Orientation="Horizontal" Spacing="16"/></ScrollViewer></StackPanel>
+<StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+<TextBlock Text="Players" />
+<StackPanel Orientation="Horizontal" Spacing="6">
+<Button x:Name="Minus" Width="36" Content="−" AutomationProperties.Name="Remove player"/>
+<ComboBox x:Name="Count" Width="116" AutomationProperties.Name="Player count" />
+<Button x:Name="Plus" Width="36" Content="+" AutomationProperties.Name="Add player"/>
+</StackPanel>
+<ComboBox Header="Preset" x:Name="Preset" Width="200"><ComboBoxItem x:Name="HorizontalPair" Content="Side by side"/><ComboBoxItem x:Name="VerticalPair" Content="Top and bottom"/><x:String>Grid</x:String><x:String>All displays</x:String><x:String>Custom</x:String></ComboBox>
+<CheckBox x:Name="Full" IsChecked="True" Content="Cover taskbar"/>
+</StackPanel>
+</Grid></Border>
+<Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<ComboBox x:Name="Mode" Header="Controller input" Width="210" SelectedIndex="0"><x:String>In-game controls</x:String><x:String>Native pad mapping</x:String></ComboBox>
+<TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#B9C1CF" x:Name="ControlHelp"/>
+</Grid>
+<Grid><StackPanel Orientation="Horizontal" Spacing="18">
+<TextBlock Text="Player assignments" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold"/>
+<ComboBox x:Name="AllAudio" ToolTipService.ToolTip="Set all players to an output, then select Apply layout. Redirected games use a temporary mixer volume." PlaceholderText="Set audio for everyone" AutomationProperties.Name="Set audio for everyone" Width="236" SelectionChanged="SelectAllAudio"/>
+</StackPanel><TextBlock x:Name="Summary" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#B6BDCB"/></Grid>
+<TextBlock x:Name="AudioStatus" Foreground="#8FE8CC" TextWrapping="Wrap"/>
+<ScrollViewer x:Name="Roster" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="Rows" Spacing="6" Padding="0,0,12,0"/></ScrollViewer>
+<TextBlock x:Name="Activity" Foreground="#8FE8CC" TextWrapping="Wrap"/>
+<TextBlock TextWrapping="Wrap" Foreground="#B9C1CF" x:Name="Instructions"/>
+
+</StackPanel></ScrollViewer>
+<Grid Grid.Row="2" ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+<TextBlock x:Name="Status" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#D8DFED"/>
+<Button Grid.Column="1" x:Name="Undo" Content="Restore windows" Click="Reset" IsEnabled="False"/>
+<Button x:Name="ApplyButton" Grid.Column="2" Style="{StaticResource AccentButtonStyle}" Background="#76E5C0" Foreground="#101B18" Content="Apply layout" Click="Apply"/>
+</Grid>
+</Grid></UserControl></Grid></Window>
+
+
+
+
+
+
+
+
+
+
+
+
+

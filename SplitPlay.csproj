@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <UseWinUI>true</UseWinUI>
+    <DefineConstants Condition="'$(NavigationTest)' == 'true'">$(DefineConstants);NAVIGATION_TEST</DefineConstants>
+    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+    <WindowsPackageType>None</WindowsPackageType>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>Assets\SplitPlay.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <Compile Remove="GameSound.cs;Tests\**\*.cs;TaskbarGuard\**\*.cs" />
+    <ProjectReference Include="TaskbarGuard\TaskbarGuard.csproj" ReferenceOutputAssembly="false" />
+    <Content Remove="Tests\**" />
+    <Content Include="Assets\SplitPlay.ico;Assets\SplitPlay.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Assets\Games\*.png;Assets\Games\*.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Remove="Tests\**" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.4654" />
+  </ItemGroup>
+  <Target Name="PublishViews" AfterTargets="Publish">
+    <ItemGroup>
+      <Views Include="$(TargetDir)*.xbf;$(TargetDir)SplitPlay.pri;$(TargetDir)SplitPlay.Taskbar.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(Views)" DestinationFolder="$(PublishDir)" />
+  </Target>
+  <Target Name="CopyGuard" AfterTargets="Build">
+    <ItemGroup><Helper Include="TaskbarGuard\bin\$(Configuration)\net10.0-windows\win-x64\SplitPlay.Taskbar.*" /></ItemGroup>
+    <Copy SourceFiles="@(Helper)" DestinationFolder="$(TargetDir)" />
+  </Target>
+</Project>
+
+
+
+
+
+
+
+
+
