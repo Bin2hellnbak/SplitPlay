@@ -24,8 +24,11 @@ internal static class Program
 
 public sealed partial class MainWindow
 {
-    readonly UpdateManager releases = new(new GithubSource(
-        "https://github.com/Bin2hellnbak/SplitPlay", null, false));
+    const string Repository = "https://github.com/Bin2hellnbak/SplitPlay";
+    readonly UpdateManager releases = new(Repository + "/releases/latest/download/");
+
+    async Task<UpdateInfo?> FindUpdate(UpdateManager source) =>
+        await source.CheckForUpdatesAsync().WaitAsync(TimeSpan.FromSeconds(25), closing.Token);
     bool checking;
     bool CanRestart => !closing.IsCancellationRequested && Library.Visibility == Visibility.Visible
         && !applying && !Desktop.Active && launchQueue == null;
@@ -65,7 +68,8 @@ public sealed partial class MainWindow
         string next = "Check for updates";
         try
         {
-            var update = await releases.CheckForUpdatesAsync().WaitAsync(TimeSpan.FromSeconds(25), closing.Token);
+            // The direct feed works even when GitHub's anonymous API limit is exhausted.
+            var update = await FindUpdate(releases);
             if (update == null)
             {
                 if (manual) next = "Up to date · Check again";
@@ -99,12 +103,27 @@ public sealed partial class MainWindow
             if (releases.IsPortable && update.DeltasToTarget.Length == 0 &&
                 await Task.Run(() => PortableCache.Prepare(releases.CurrentVersion!.ToString(), closing.Token)))
             {
-                var refreshed = await releases.CheckForUpdatesAsync().WaitAsync(TimeSpan.FromSeconds(25), closing.Token);
+                var refreshed = await FindUpdate(releases);
                 if (refreshed?.TargetFullRelease.SHA256 != asset.SHA256)
                     throw new InvalidDataException("Release changed. Check again.");
                 update = refreshed;
             }
-            await releases.DownloadUpdatesAsync(update, progress.Report, closing.Token);
+            // GitHub's release history provides intermediate patches for skipped versions.
+            // When the API is unavailable, keep using the public release feed.
+            var downloader = releases;
+            try
+            {
+                var history = new UpdateManager(new GithubSource(Repository, null, false));
+                var chain = await FindUpdate(history);
+                if (chain?.TargetFullRelease.SHA256 == asset.SHA256 && chain.DeltasToTarget.Length > 0)
+                {
+                    downloader = history;
+                    update = chain;
+                }
+            }
+            catch (Exception) when (!closing.IsCancellationRequested) { }
+            closing.Token.ThrowIfCancellationRequested();
+            await downloader.DownloadUpdatesAsync(update, progress.Report, closing.Token);
             if (!CanRestart) return;
             releases.WaitExitThenApplyUpdates(asset, silent: true, restart: true);
             Close();

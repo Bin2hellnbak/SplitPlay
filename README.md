@@ -2,7 +2,7 @@
 
 SplitPlay is a Windows x64 app for arranging separate game windows across one or more displays.
 
-**[Download SplitPlay 0.1.0 for Windows 11 x64 (ZIP, 74 MB)](https://github.com/Bin2hellnbak/SplitPlay/releases/download/v0.1.0/SplitPlay-0.1.0-win-x64.zip)**
+**[Download SplitPlay for Windows 11 x64 (portable ZIP)](https://github.com/Bin2hellnbak/SplitPlay/releases/latest/download/SplitPlay-win-Portable.zip)**
 
 Choose **Extract All** and open **SplitPlay.exe** inside the extracted folder. Keep the other files alongside it. The ZIP includes .NET and the Windows App SDK, so no installer is needed. Windows may show a warning because the app is unsigned.
 
@@ -16,7 +16,7 @@ Version 0.1.0 needs one manual download of the new ZIP. Extract into a fresh wri
 
 ### Publishing
 
-Change `release-version.txt` to a higher stable version (for example 0.2.1) and push to main when ready to publish. This triggers a **public release**. GitHub Actions builds from source, retrieves the previous full package, generates the delta, checks asset hashes, tests the extracted app and publishes the ZIP and feed. Keep previous releases available for users who skip versions. No local ZIP uploads are needed.
+Change `release-version.txt` to a higher stable version (for example 0.2.2) and push to main when ready to publish. This triggers a **public release**. GitHub Actions builds from source, retrieves the previous full package, generates the delta, checks asset hashes, tests the extracted app and publishes the ZIP and feed. Keep previous releases available for users who skip versions. No local ZIP uploads are needed.
 
 ## Build from source
 
